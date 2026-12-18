@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-page="settings" data-auth="required" data-roles="admin,superuser">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الإعدادات · روافد | Rawafed</title>
+  <meta name="description" content="إعدادات روافد | Rawafed: الحساب، التفضيلات، الإشعارات والصلاحيات.">
+  <meta name="theme-color" content="#1f57e8">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/core.js"></script>
+</head>
+<body>
+  <div class="shell" id="shell">
+    <div class="backdrop" id="drawerBackdrop" hidden></div>
+    <main class="content" id="content">
+      <div class="page">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">الإدارة</p>
+            <h1 class="page-title">الإعدادات</h1>
+            <p class="page-subtitle">إعدادات النظام تُحفظ محليًا في هذا المتصفح وتُطبّق على كل الصفحات.</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn btn-secondary" href="users.html"><i class="fa-solid fa-users" aria-hidden="true"></i> إدارة المستخدمين</a>
+          </div>
+        </div>
+
+        <div class="settings-layout">
+          <!-- Account -->
+          <section class="panel">
+            <div class="panel-head"><div><h2 class="panel-title"><i class="fa-solid fa-user-gear" aria-hidden="true"></i> الحساب</h2><p class="panel-subtitle">بيانات حسابك الحالي</p></div></div>
+            <form class="panel-body" id="accountForm" data-form="account" novalidate>
+              <div class="settings-account">
+                <span class="avatar" data-account-avatar>?</span>
+                <div class="acc-meta"><strong data-account-name>—</strong><span data-account-email class="ltr">—</span></div>
+                <span data-account-role></span>
+              </div>
+              <div class="settings-list">
+                <div class="settings-row">
+                  <div class="settings-text"><strong>اسم العرض</strong><small>يظهر في القوائم وطلبات الدفع</small></div>
+                  <div class="field" data-field="name"><input class="input" id="accName" maxlength="60" placeholder="اسمك"><p class="field-error" data-error-for="name" hidden></p></div>
+                </div>
+                <div class="settings-row">
+                  <div class="settings-text"><strong>البريد الإلكتروني</strong><small>يُستخدم لتسجيل الدخول في الوضع التجريبي</small></div>
+                  <div class="field" data-field="email"><input class="input ltr" type="email" id="accEmail" maxlength="120"><p class="field-error" data-error-for="email" hidden></p></div>
+                </div>
+                <div class="settings-row">
+                  <div class="settings-text"><strong>اللغة</strong><small>الواجهة متاحة بالعربية حاليًا</small></div>
+                  <div class="settings-control">
+                    <select class="select" id="accLanguage">
+                      <option value="ar" selected>العربية</option>
+                      <option value="en" disabled>English (قريبًا)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> حفظ بيانات الحساب</button></div>
+            </form>
+          </section>
+
+          <!-- Preferences -->
+          <section class="panel">
+            <div class="panel-head"><div><h2 class="panel-title"><i class="fa-solid fa-sliders" aria-hidden="true"></i> التفضيلات العامة</h2><p class="panel-subtitle">العملة وتنسيقات العرض</p></div></div>
+            <form class="panel-body" id="prefForm" data-form="prefs" novalidate>
+              <div class="settings-list">
+                <div class="settings-row">
+                  <div class="settings-text"><strong>العملة الافتراضية</strong><small>تُستخدم في عرض المبالغ</small></div>
+                  <div class="settings-control">
+                    <select class="select" id="prefCurrency">
+                      <option value="SAR">ريال سعودي (SAR)</option>
+                      <option value="EGP">جنيه مصري (EGP)</option>
+                      <option value="USD">دولار أمريكي (USD)</option>
+                      <option value="EUR">يورو (EUR)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="settings-row">
+                  <div class="settings-text"><strong>تنسيق التاريخ</strong><small>يُطبّق على الجداول والتقارير</small></div>
+                  <div class="settings-control">
+                    <select class="select" id="prefDateFormat">
+                      <option value="dd/mm/yyyy">DD/MM/YYYY</option>
+                      <option value="mm/dd/yyyy">MM/DD/YYYY</option>
+                      <option value="yyyy-mm-dd">YYYY-MM-DD</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="settings-row">
+                  <div class="settings-text"><strong>عدد العناصر في الصفحة</strong><small>الحد الأقصى لعدد الطلبات المعروضة قبل تطبيق الفلاتر</small></div>
+                  <div class="settings-control">
+                    <select class="select" id="prefItems">
+                      <option value="10">10</option><option value="20">20</option><option value="50">50</option><option value="100">100</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="settings-row">
+                  <div class="settings-text"><strong>الوضع الداكن</strong><small>يُطبّق فورًا على كل الصفحات</small></div>
+                  <div class="settings-control">
+                    <label class="switch"><input type="checkbox" id="prefDarkMode"><span class="track"></span><span class="switch-text">تفعيل</span></label>
+                  </div>
+                </div>
+              </div>
+              <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> حفظ التفضيلات</button></div>
+            </form>
+          </section>
+
+          <!-- Notifications -->
+          <section class="panel">
+            <div class="panel-head"><div><h2 class="panel-title"><i class="fa-solid fa-bell" aria-hidden="true"></i> إعدادات الإشعارات</h2><p class="panel-subtitle">أنواع الإشعارات التي تريد استقبالها داخل النظام</p></div></div>
+            <form class="panel-body" id="notifForm" data-form="notifications">
+              <div class="settings-list">
+                <div class="settings-row"><div class="settings-text"><strong>تفعيل نظام الإشعارات</strong><small>إيقاف هذا الخيار يخفي كل التنبيهات</small></div><div class="settings-control"><label class="switch"><input type="checkbox" data-notif="enabled"><span class="track"></span></label></div></div>
+                <div class="settings-row"><div class="settings-text"><strong>إشعارات البريد الإلكتروني</strong><small>عند الربط بخادم بريد لاحقًا</small></div><div class="settings-control"><label class="switch"><input type="checkbox" data-notif="email"><span class="track"></span></label></div></div>
+                <div class="settings-row"><div class="settings-text"><strong>طلبات الدفع الجديدة</strong><small>عند إنشاء أي طلب دفعة</small></div><div class="settings-control"><label class="switch"><input type="checkbox" data-notif="payment"><span class="track"></span></label></div></div>
+                <div class="settings-row"><div class="settings-text"><strong>تغيّر حالة الطلبات</strong><small>عند اعتماد أو رفض طلب</small></div><div class="settings-control"><label class="switch"><input type="checkbox" data-notif="status"><span class="track"></span></label></div></div>
+                <div class="settings-row"><div class="settings-text"><strong>الموردون الجدد</strong><small>عند إضافة مورد جديد</small></div><div class="settings-control"><label class="switch"><input type="checkbox" data-notif="supplier"><span class="track"></span></label></div></div>
+                <div class="settings-row"><div class="settings-text"><strong>المستخدمون الجدد</strong><small>عند إضافة مستخدم جديد</small></div><div class="settings-control"><label class="switch"><input type="checkbox" data-notif="user"><span class="track"></span></label></div></div>
+                <div class="settings-row">
+                  <div class="settings-text"><strong>تكرار الإشعارات</strong><small>حاليًا تُعرض الإشعارات داخل النظام فقط</small></div>
+                  <div class="settings-control">
+                    <select class="select" id="notifFrequency">
+                      <option value="instant">فوري</option><option value="hourly">كل ساعة</option><option value="daily">يومي</option><option value="weekly">أسبوعي</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> حفظ الإشعارات</button></div>
+            </form>
+          </section>
+
+          <!-- Password -->
+          <section class="panel">
+            <div class="panel-head"><div><h2 class="panel-title"><i class="fa-solid fa-key" aria-hidden="true"></i> تغيير كلمة المرور</h2><p class="panel-subtitle">وضع تجريبي — لا تُحفظ كلمة المرور فعليًا</p></div></div>
+            <form class="panel-body" id="passwordForm" novalidate autocomplete="off">
+              <div class="form-grid">
+                <div class="field" data-field="current"><label for="pwCurrent">كلمة المرور الحالية</label><input class="input ltr" type="password" id="pwCurrent" autocomplete="current-password"><p class="field-error" data-error-for="current" hidden></p></div>
+                <div class="field" data-field="next"><label for="pwNext">كلمة المرور الجديدة</label><input class="input ltr" type="password" id="pwNext" autocomplete="new-password"><p class="field-error" data-error-for="next" hidden></p></div>
+                <div class="field" data-field="confirm"><label for="pwConfirm">تأكيد كلمة المرور</label><input class="input ltr" type="password" id="pwConfirm" autocomplete="new-password"><p class="field-error" data-error-for="confirm" hidden></p></div>
+              </div>
+              <div class="settings-note" style="margin-top:16px"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>في النسخة التجريبية يقبل النظام أي كلمة مرور من 3 أحرف فأكثر. عند ربطه بخادم حقيقي سيتم تحديث كلمة المرور بأمان.</span></div>
+              <div class="form-actions"><button type="submit" class="btn btn-secondary"><i class="fa-solid fa-key" aria-hidden="true"></i> تحديث كلمة المرور</button></div>
+            </form>
+          </section>
+
+          <!-- Permissions -->
+          <section class="panel">
+            <div class="panel-head"><div><h2 class="panel-title"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> صلاحيات الأدوار</h2><p class="panel-subtitle">مرجع للصلاحيات المتاحة لكل دور. مدير النظام يملك كل الصلاحيات دائمًا.</p></div></div>
+            <form class="panel-body" id="permForm">
+              <div class="tabs perm-tabs" role="tablist" aria-label="اختيار الدور">
+                <button type="button" class="tab is-active" data-role="admin" role="tab" aria-selected="true">مدير</button>
+                <button type="button" class="tab" data-role="approver" role="tab" aria-selected="false">معتمد الدفعات</button>
+                <button type="button" class="tab" data-role="user" role="tab" aria-selected="false">مستخدم</button>
+              </div>
+              <div class="perm-groups" id="permGroups"></div>
+              <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> حفظ الصلاحيات</button></div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer class="footer">
+      <span>&copy; <span data-year>2026</span> جميع الحقوق محفوظة لـ <strong>روافد | Rawafed</strong></span>
+      <span class="footer-version">روافد | Rawafed · v2.0</span>
+    </footer>
+  </div>
+  <script src="js/layout.js" defer></script>
+  <script src="js/pages/settings.js" defer></script>
+</body>
+</html>

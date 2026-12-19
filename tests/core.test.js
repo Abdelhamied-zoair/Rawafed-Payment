@@ -22,8 +22,13 @@ test('roleFromEmail derives demo roles', () => {
   assert.equal(C4.canManageUsers('super'), true);
   assert.equal(C4.canManageUsers('approver'), false);
   assert.equal(C4.canReviewPayments('approver'), true);
-  assert.equal(C4.canReviewPayments('user'), true);
+  assert.equal(C4.canReviewPayments('user'), false);
   assert.equal(C4.canReviewPayments('approver'), true);
+  assert.equal(C4.canReviewPayments('admin'), true);
+  assert.equal(C4.isSupplierRole('user'), true);
+  assert.equal(C4.isSupplierRole('approver'), false);
+  assert.equal(C4.DEFAULT_PERMISSIONS.user.approvePayments, false);
+  assert.equal(C4.DEFAULT_PERMISSIONS.approver.manageUsers, false);
 });
 
 test('escapeHtml neutralises markup', () => {

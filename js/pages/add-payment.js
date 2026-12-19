@@ -32,7 +32,15 @@
     var symbol = C4.CURRENCIES[UI.currency()] ? C4.CURRENCIES[UI.currency()].symbol : 'ر.س';
     document.querySelectorAll('[data-currency-symbol]').forEach(function (el) { el.textContent = symbol; });
 
-    function getSuppliers() { return Store.suppliers(); }
+    var me = C4.Auth.get();
+    var isSupplier = me && me.role === 'user';
+    var linkedSupplier = isSupplier ? Store.suppliers().find(function (s) { return String(s.id) === String(me.supplierId || ''); }) : null;
+    function getSuppliers() { return isSupplier ? (linkedSupplier ? [linkedSupplier] : []) : Store.suppliers(); }
+    if (isSupplier && !linkedSupplier) { supplierHint.textContent = 'لا يوجد مورد مرتبط بحسابك. تواصل مع المدير لربط الحساب بسجل المورد.'; submitBtn.disabled = true; }
+    if (isSupplier) {
+      document.querySelectorAll('a[href="add-supplier.html"], a[href="search-suppliers.html"]').forEach(function (link) { link.hidden = true; });
+      if (linkedSupplier) selectSupplier(linkedSupplier);
+    }
     function matches(s, q) {
       if (!q) return true;
       var needle = q.toLowerCase();
@@ -52,7 +60,7 @@
       shown = getSuppliers().filter(function (s) { return matches(s, q); }).slice(0, 8);
       activeIndex = -1;
       if (!shown.length) {
-        supplierList.innerHTML = '<div class="combo-empty">لا توجد نتائج. يمكنك <a href="add-supplier.html">إضافة مورد جديد</a>.</div>';
+        supplierList.innerHTML = isSupplier ? '<div class="combo-empty">لا يوجد مورد مرتبط بحسابك. تواصل مع المدير.</div>' : '<div class="combo-empty">لا توجد نتائج. يمكنك <a href="add-supplier.html">إضافة مورد جديد</a>.</div>';
       } else {
         supplierList.innerHTML = shown.map(function (s, i) {
           return '<button type="button" class="combo-item" role="option" aria-selected="false" data-index="' + i + '">' +
@@ -222,16 +230,15 @@
       UI.setLoading(submitBtn, true, 'جارٍ إرسال الطلب…');
       setTimeout(function () {
         var payload = Object.assign({}, data, {
-          amount: Number(data.amount), status: 'pending',
+          amount: Number(data.amount), status: 'pending', createdBy: me.email, createdByName: me.name, ownerEmail: me.email,
           supplierName: selected.supplierName, supplierEmail: selected.supplierEmail || '',
           taxNumber: selected.taxNumber || '', bankName: selected.bankName || '', ibanNumber: selected.ibanNumber || '',
           invoiceImageData: imageData
         });
         if (!payload.requestTitle) payload.requestTitle = payload.projectName;
         var row = Store.addPayment(payload);
-        var me = C4.Auth.get();
         Store.log('payment', 'إنشاء طلب دفعة: ' + row.requestTitle + ' (' + UI.formatMoney(row.amount) + ')', me && me.email);
-        Store.addNotification('طلب دفعة جديد: ' + row.requestTitle, me && me.email);
+        Store.users().filter(function (u) { return ['admin', 'superuser', 'approver'].indexOf(C4.normalizeRole(u.role)) >= 0; }).forEach(function (u) { Store.addNotification('طلب دفعة جديد: ' + row.requestTitle, me.email, u.email); });
         if (C4.layout) C4.layout.refreshBadges();
         UI.toast('تم إرسال الطلب بنجاح وهو الآن بانتظار الاعتماد.', 'success');
         setTimeout(function () { location.href = 'search-requests.html?status=pending'; }, 650);

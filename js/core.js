@@ -40,7 +40,7 @@
     superuser: 'مدير النظام',
     admin: 'مدير',
     approver: 'معتمد الدفعات',
-    user: 'مستخدم'
+    user: 'مورد'
   };
 
   var ROLE_CLASS = {
@@ -100,12 +100,12 @@
       approvePayments: true, viewSuppliers: true, manageSuppliers: true, viewReports: true, manageUsers: true
     },
     approver: {
-      viewPayments: true, addPayments: true, editPayments: false, deletePayments: false,
-      approvePayments: true, viewSuppliers: true, manageSuppliers: true, viewReports: true, manageUsers: false
+      viewPayments: true, addPayments: false, editPayments: false, deletePayments: false,
+      approvePayments: true, viewSuppliers: false, manageSuppliers: false, viewReports: false, manageUsers: false
     },
     user: {
       viewPayments: true, addPayments: true, editPayments: false, deletePayments: false,
-      approvePayments: true, viewSuppliers: true, manageSuppliers: true, viewReports: true, manageUsers: false
+      approvePayments: false, viewSuppliers: false, manageSuppliers: false, viewReports: false, manageUsers: false
     }
   };
 
@@ -159,9 +159,9 @@
   }
 
   function canManageUsers(role) { return ['admin', 'superuser'].indexOf(normalizeRole(role)) >= 0; }
-  /* Demo system: every signed-in user may approve or reject a payment request. */
-  function canReviewPayments() { return true; }
+  function canReviewPayments(role) { return ['admin', 'superuser', 'approver'].indexOf(normalizeRole(role)) >= 0; }
   function isAdminRole(role) { return canManageUsers(role); }
+  function isSupplierRole(role) { return normalizeRole(role) === 'user'; }
 
   function roleFromEmail(email) {
     var local = String(email || '').split('@')[0].toLowerCase();
@@ -506,7 +506,7 @@
       { id: PRIMARY_ADMIN.id, email: PRIMARY_ADMIN.email, name: PRIMARY_ADMIN.name, role: 'superuser', createdAt: daysAgo(60) },
       { id: 'u2', email: 'manager@c4payments.com', name: 'مدير العمليات', role: 'admin', createdAt: daysAgo(45) },
       { id: 'u3', email: 'approver@c4payments.com', name: 'معتمد الدفعات', role: 'approver', createdAt: daysAgo(30) },
-      { id: 'u4', email: 'user@c4payments.com', name: 'مستخدم تجريبي', role: 'user', createdAt: daysAgo(12) }
+      { id: 'u4', email: 'user@c4payments.com', name: 'مورد تجريبي', role: 'user', supplierId: 1001, createdAt: daysAgo(12) }
     ];
   }
 
@@ -562,6 +562,11 @@
           u.role = 'superuser';
           changed = true;
         }
+        if (normalizeRole(u.role) === 'user' && !u.supplierId) {
+          var linkedSupplier = read(KEYS.suppliers, []).find(function (supplier) { return String(supplier.supplierEmail || '').toLowerCase() === email; });
+          if (!linkedSupplier && email === 'user@c4payments.com') linkedSupplier = read(KEYS.suppliers, [])[0];
+          if (linkedSupplier) { u.supplierId = linkedSupplier.id; changed = true; }
+        }
         if (!u.name) { u.name = displayNameFromEmail(u.email, r); changed = true; }
       });
       // One account per email; the primary admin wins over a renamed duplicate.
@@ -607,7 +612,13 @@
     saveSuppliers: function (rows) { return write(KEYS.suppliers, rows); },
     payments: function () { return read(KEYS.payments, []); },
     savePayments: function (rows) { return write(KEYS.payments, rows); },
-    notifications: function () { return read(KEYS.notifications, []); },
+    notifications: function () {
+      var rows = read(KEYS.notifications, []);
+      var me = read(KEYS.user, null);
+      if (!me && typeof sessionStorage !== 'undefined') { try { me = JSON.parse(sessionStorage.getItem(KEYS.user)); } catch (e) { me = null; } }
+      var email = me && String(me.email || '').toLowerCase();
+      return email ? rows.filter(function (n) { return !n.to || String(n.to).toLowerCase() === email; }) : rows;
+    },
     saveNotifications: function (rows) { return write(KEYS.notifications, rows); },
     notes: function () { return read(KEYS.notes, []); },
     saveNotes: function (rows) { return write(KEYS.notes, rows); },
@@ -644,20 +655,31 @@
       if (found) Store.savePayments(rows);
       return found;
     },
+    updatePayment: function (id, changes) {
+      var rows = Store.payments();
+      var found = null;
+      rows.forEach(function (r) {
+        if (String(r.id) === String(id)) { Object.assign(r, changes || {}); r.updatedAt = new Date().toISOString(); found = r; }
+      });
+      if (found) Store.savePayments(rows);
+      return found;
+    },
 
-    addNotification: function (title, from) {
-      var rows = Store.notifications();
-      rows.unshift({ id: uid('n'), title: title, from: from || 'system', time: new Date().toISOString(), status: 'unread' });
+    addNotification: function (title, from, to) {
+      var rows = read(KEYS.notifications, []);
+      rows.unshift({ id: uid('n'), title: title, from: from || 'system', to: to || '', time: new Date().toISOString(), status: 'unread' });
       Store.saveNotifications(rows.slice(0, 100));
     },
     markNotificationRead: function (id) {
-      var rows = Store.notifications();
-      rows.forEach(function (n) { if (String(n.id) === String(id)) n.status = 'read'; });
+      var rows = read(KEYS.notifications, []);
+      var visible = Store.notifications().map(function (n) { return String(n.id); });
+      rows.forEach(function (n) { if (String(n.id) === String(id) && visible.indexOf(String(n.id)) >= 0) n.status = 'read'; });
       Store.saveNotifications(rows);
     },
     markAllNotificationsRead: function () {
-      var rows = Store.notifications();
-      rows.forEach(function (n) { n.status = 'read'; });
+      var rows = read(KEYS.notifications, []);
+      var visible = Store.notifications().map(function (n) { return String(n.id); });
+      rows.forEach(function (n) { if (visible.indexOf(String(n.id)) >= 0) n.status = 'read'; });
       Store.saveNotifications(rows);
     },
     unreadCount: function () {
@@ -692,7 +714,12 @@
         try { me = JSON.parse(sessionStorage.getItem(KEYS.user)); } catch (e) { me = null; }
       }
       if (!me || typeof me !== 'object' || !me.email) return null;
-      me.role = normalizeRole(me.role);
+      var account = Store.users().find(function (u) { return String(u.email || '').toLowerCase() === String(me.email).toLowerCase(); });
+      if (!account) { Auth.logout(); return null; }
+      me.name = account.name || me.name;
+      me.role = normalizeRole(account.role);
+      me.supplierId = account.supplierId || null;
+      try { if (localStorage.getItem(KEYS.user)) localStorage.setItem(KEYS.user, JSON.stringify(me)); else sessionStorage.setItem(KEYS.user, JSON.stringify(me)); } catch (e) { /* use session snapshot */ }
       return me;
     },
     login: function (email, password, remember) {
@@ -701,9 +728,10 @@
       if (!validateEmail(em)) return { ok: false, error: 'صيغة البريد الإلكتروني غير صحيحة.' };
       if (String(password).length < 3) return { ok: false, error: 'كلمة المرور يجب أن تكون 3 أحرف على الأقل.' };
       var match = Store.users().find(function (u) { return String(u.email || '').toLowerCase() === em; });
-      var role = match ? normalizeRole(match.role) : roleFromEmail(em);
-      var name = (match && match.name) || displayNameFromEmail(em, role);
-      var user = { email: em, name: name, role: role, since: new Date().toISOString() };
+      if (!match) return { ok: false, error: 'هذا البريد غير مسجل. اطلب من مدير النظام إنشاء حساب لك.' };
+      var role = normalizeRole(match.role);
+      var name = match.name || displayNameFromEmail(em, role);
+      var user = { email: em, name: name, role: role, supplierId: match.supplierId || null, since: new Date().toISOString() };
       try {
         localStorage.removeItem(KEYS.user);
         sessionStorage.removeItem(KEYS.user);
@@ -1010,6 +1038,21 @@
       location.replace('index.html' + buildQuery({ next: next }));
       return true;
     }
+    var file = currentFile();
+    if ((me.role === 'user' || me.role === 'approver') && file === 'home.html') {
+      location.replace('search-requests.html?status=pending');
+      return true;
+    }
+    var rolePages = {
+      user: ['add-payment.html', 'search-requests.html'],
+      approver: ['search-requests.html'],
+      admin: null, superuser: null
+    };
+    if (rolePages[me.role] && rolePages[me.role].indexOf(file) < 0) denied = true;
+    if (me.role === 'user' && file === 'search-requests.html' && parseQuery(location.search).status === 'accepted') {
+      location.replace('search-requests.html?status=pending');
+      return true;
+    }
     if (pageConfig.roles.length && pageConfig.roles.indexOf(me.role) === -1) denied = true;
     return false;
   }
@@ -1028,7 +1071,7 @@
     CURRENCIES: CURRENCIES, DATE_FORMATS: DATE_FORMATS, PERMISSION_GROUPS: PERMISSION_GROUPS,
     DEFAULT_PERMISSIONS: DEFAULT_PERMISSIONS, DEFAULT_SETTINGS: DEFAULT_SETTINGS,
     escapeHtml: escapeHtml, normalizeRole: normalizeRole, canManageUsers: canManageUsers,
-    canReviewPayments: canReviewPayments, isAdminRole: isAdminRole, roleFromEmail: roleFromEmail,
+    canReviewPayments: canReviewPayments, isAdminRole: isAdminRole, isSupplierRole: isSupplierRole, roleFromEmail: roleFromEmail,
     displayNameFromEmail: displayNameFromEmail, validateEmail: validateEmail, normalizeIban: normalizeIban,
     isValidIban: isValidIban, isValidPhone: isValidPhone, toDateKey: toDateKey, parseQuery: parseQuery,
     buildQuery: buildQuery, safeNext: safeNext, formatMoney: formatMoney, formatDate: formatDate,

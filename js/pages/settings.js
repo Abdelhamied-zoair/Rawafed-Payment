@@ -106,12 +106,12 @@
 
     /* Permissions */
     var permRole = 'admin';
-    var perms = C4.clone(settings.permissions || C4.DEFAULT_PERMISSIONS);
+    var perms = C4.clone(C4.DEFAULT_PERMISSIONS);
     function renderPerms() {
       var data = perms[permRole] || {};
       document.getElementById('permGroups').innerHTML = C4.PERMISSION_GROUPS.map(function (g) {
         return '<div class="perm-group"><h4>' + esc(g.title) + '</h4><div class="perm-items">' + g.items.map(function (it) {
-          return '<label class="check"><input type="checkbox" data-perm="' + esc(it.key) + '"' + (data[it.key] ? ' checked' : '') + '> ' + esc(it.label) + '</label>';
+          return '<label class="check"><input type="checkbox" data-perm="' + esc(it.key) + '" disabled' + (data[it.key] ? ' checked' : '') + '> ' + esc(it.label) + '</label>';
         }).join('') + '</div></div>';
       }).join('');
     }
@@ -125,12 +125,8 @@
       });
     });
     renderPerms();
-    document.getElementById('permForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      document.querySelectorAll('[data-perm]').forEach(function (i) { perms[permRole][i.getAttribute('data-perm')] = i.checked; });
-      Store.saveSettings({ permissions: perms });
-      Store.log('settings', 'تحديث صلاحيات الدور: ' + C4.ROLE_LABELS[permRole], me.email);
-      UI.toast('تم حفظ صلاحيات دور "' + C4.ROLE_LABELS[permRole] + '".', 'success');
-    });
+    document.getElementById('permForm').addEventListener('submit', function (e) { e.preventDefault(); });
+    var savePermissions = document.querySelector('#permForm button[type="submit"]');
+    if (savePermissions) savePermissions.hidden = true;
   });
 })();

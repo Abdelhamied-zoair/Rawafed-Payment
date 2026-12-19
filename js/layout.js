@@ -14,6 +14,9 @@
   var file = location.pathname.split('/').pop() || 'index.html';
   var query = C4.parseQuery(location.search);
   var isAdmin = C4.canManageUsers(me.role);
+  var isApprover = me.role === 'approver';
+  var isSupplier = me.role === 'user';
+  var safeLanding = isAdmin ? 'home.html' : 'search-requests.html?status=pending';
 
   var shell = document.getElementById('shell');
   var content = document.getElementById('content');
@@ -25,8 +28,8 @@
       '<div class="page"><div class="panel denied">' +
       '<div class="denied-icon">' + icon('shield-halved') + '</div>' +
       '<h1>لا تملك صلاحية الوصول إلى هذه الصفحة</h1>' +
-      '<p>هذه الصفحة متاحة لأدوار المدير ومدير النظام فقط. إذا كنت تعتقد أن هذا خطأ فتواصل مع مدير النظام.</p>' +
-      '<div class="page-actions center"><a class="btn btn-primary" href="home.html">' + icon('house') + ' العودة إلى لوحة التحكم</a></div>' +
+      '<p>لا يملك دورك صلاحية هذه الصفحة. يمكنك المتابعة إلى طلبات الدفع المسموح بها.</p>' +
+      '<div class="page-actions center"><a class="btn btn-primary" href="' + safeLanding + '">' + icon('receipt') + ' طلبات الدفع</a></div>' +
       '</div></div>';
     renderFooterYear();
     return;
@@ -50,7 +53,11 @@
   }
 
   var active = activeId();
-  var pendingCount = Store.payments().filter(function (p) { return p.status === 'pending'; }).length;
+  var pendingCount = Store.payments().filter(function (p) {
+    var owned = String(p.ownerEmail || p.createdBy || '').toLowerCase() === String(me.email || '').toLowerCase() ||
+      (!!me.supplierId && String(p.supplierId) === String(me.supplierId));
+    return p.status === 'pending' && (me.role !== 'user' || owned);
+  }).length;
   var unread = Store.unreadCount();
 
   function navItem(id, href, label, iconName, extra) {
@@ -62,33 +69,49 @@
       '</a>';
   }
 
-  var navHtml =
-    '<div class="nav-group"><p class="nav-label">عام</p>' +
-      navItem('home', 'home.html', 'لوحة التحكم', 'house') +
-    '</div>' +
-    '<div class="nav-group"><p class="nav-label">العمليات</p>' +
-      navItem('add-payment', 'add-payment.html', 'طلب دفعة جديد', 'file-circle-plus') +
-      navItem('add-supplier', 'add-supplier.html', 'إضافة مورد', 'user-plus') +
-    '</div>' +
-    '<div class="nav-group"><p class="nav-label">المدفوعات</p>' +
+  var navHtml;
+  if (isSupplier) {
+    navHtml = '<div class="nav-group"><p class="nav-label">طلبات المورد</p>' +
+      navItem('add-payment', 'add-payment.html', 'إنشاء طلب دفعة', 'file-circle-plus') +
+      navItem('pending', 'search-requests.html?status=pending', 'الطلبات المعلقة', 'clock', { count: pendingCount, countClass: 'nav-count--warn' }) +
+      navItem('cancel', 'search-requests.html?status=cancel', 'الطلبات المرفوضة', 'circle-xmark', { countClass: 'icon-err' }) +
+      '</div>';
+  } else if (isApprover) {
+    navHtml = '<div class="nav-group"><p class="nav-label">مراجعة الدفعات</p>' +
+      navItem('pending', 'search-requests.html?status=pending', 'الطلبات المعلقة', 'clock', { count: pendingCount, countClass: 'nav-count--warn' }) +
       navItem('requests', 'search-requests.html', 'كل الطلبات', 'receipt') +
-      navItem('pending', 'search-requests.html?status=pending', 'المعلقة', 'clock', { count: pendingCount, countClass: 'nav-count--warn' }) +
-      navItem('accepted', 'search-requests.html?status=accepted', 'المكتملة', 'circle-check', { countClass: 'icon-ok' }) +
-      navItem('cancel', 'search-requests.html?status=cancel', 'المرفوضة', 'circle-xmark', { countClass: 'icon-err' }) +
-      navItem('history', 'history.html', 'سجل النشاط', 'clock-rotate-left') +
-    '</div>' +
-    '<div class="nav-group"><p class="nav-label">الموردون</p>' +
-      navItem('suppliers', 'search-suppliers.html', 'دليل الموردين', 'truck') +
-    '</div>' +
-    '<div class="nav-group"><p class="nav-label">التحليلات</p>' +
-      navItem('report', 'report.html', 'التقارير', 'chart-pie') +
-      navItem('report-notif', 'report.html?view=notifications', 'الإشعارات', 'bell', { count: unread, countClass: 'nav-count--err' }) +
-      navItem('report-notes', 'report.html?view=notes', 'ملاحظات الموردين', 'note-sticky') +
-    '</div>' +
-    (isAdmin ? '<div class="nav-group"><p class="nav-label">الإدارة</p>' +
-      navItem('users', 'users.html', 'المستخدمون', 'users') +
-      navItem('settings', 'settings.html', 'الإعدادات', 'gear') +
-    '</div>' : '');
+      navItem('accepted', 'search-requests.html?status=accepted', 'المعتمدة', 'circle-check') +
+      navItem('cancel', 'search-requests.html?status=cancel', 'المرفوضة', 'circle-xmark') +
+      '</div>';
+  } else {
+    navHtml =
+      '<div class="nav-group"><p class="nav-label">عام</p>' +
+        navItem('home', 'home.html', 'لوحة التحكم', 'house') +
+      '</div>' +
+      '<div class="nav-group"><p class="nav-label">العمليات</p>' +
+        navItem('add-payment', 'add-payment.html', 'طلب دفعة جديد', 'file-circle-plus') +
+        navItem('add-supplier', 'add-supplier.html', 'إضافة مورد', 'user-plus') +
+      '</div>' +
+      '<div class="nav-group"><p class="nav-label">المدفوعات</p>' +
+        navItem('requests', 'search-requests.html', 'كل الطلبات', 'receipt') +
+        navItem('pending', 'search-requests.html?status=pending', 'المعلقة', 'clock', { count: pendingCount, countClass: 'nav-count--warn' }) +
+        navItem('accepted', 'search-requests.html?status=accepted', 'المكتملة', 'circle-check') +
+        navItem('cancel', 'search-requests.html?status=cancel', 'المرفوضة', 'circle-xmark') +
+        navItem('history', 'history.html', 'سجل النشاط', 'clock-rotate-left') +
+      '</div>' +
+      '<div class="nav-group"><p class="nav-label">الموردون</p>' +
+        navItem('suppliers', 'search-suppliers.html', 'دليل الموردين', 'truck') +
+      '</div>' +
+      '<div class="nav-group"><p class="nav-label">التحليلات</p>' +
+        navItem('report', 'report.html', 'التقارير', 'chart-pie') +
+        navItem('report-notif', 'report.html?view=notifications', 'الإشعارات', 'bell', { count: unread, countClass: 'nav-count--err' }) +
+        navItem('report-notes', 'report.html?view=notes', 'ملاحظات الموردين', 'note-sticky') +
+      '</div>' +
+      (isAdmin ? '<div class="nav-group"><p class="nav-label">الإدارة</p>' +
+        navItem('users', 'users.html', 'المستخدمون', 'users') +
+        navItem('settings', 'settings.html', 'الإعدادات', 'gear') +
+      '</div>' : '');
+  }
 
   var sidebar =
     '<aside class="sidebar" id="sidebar" aria-label="القائمة الجانبية">' +
@@ -104,14 +127,14 @@
   var topbar =
     '<header class="topbar" id="topbar">' +
     '<button type="button" class="icon-btn nav-toggle" id="sidebarToggle" aria-label="فتح القائمة الجانبية" aria-expanded="true" aria-controls="sidebar">' + icon('bars') + '</button>' +
-    '<a class="brand" href="home.html" aria-label="روافد | Rawafed - لوحة التحكم">' +
+    '<a class="brand" href="' + safeLanding + '" aria-label="روافد | Rawafed">' +
       '<span class="brand-mark" aria-hidden="true">ر</span>' +
       '<span class="brand-text"><strong>روافد</strong><small>Rawafed · المدفوعات والموردون</small></span>' +
     '</a>' +
-    '<form class="topbar-search" role="search" action="search-requests.html" method="get">' +
+    (isAdmin ? '<form class="topbar-search" role="search" action="search-requests.html" method="get">' +
       icon('magnifying-glass', 'search-icon') +
       '<input type="search" name="q" class="search-input" placeholder="ابحث في الطلبات أو المشاريع…" aria-label="بحث عام في الطلبات" autocomplete="off">' +
-    '</form>' +
+    '</form>' : '') +
     '<div class="topbar-actions">' +
       '<button type="button" class="icon-btn" id="themeToggle" aria-label="' + (isDark ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن') + '" title="تبديل الوضع">' + icon(isDark ? 'sun' : 'moon') + '</button>' +
       '<div class="menu-wrap">' +
@@ -225,7 +248,7 @@
       '<div class="menu-pop-head"><strong>الإشعارات</strong>' +
       (unread ? '<button type="button" class="link-btn" data-mark-all>تحديد الكل كمقروء</button>' : '') + '</div>' +
       '<div class="notif-list">' + body + '</div>' +
-      '<div class="menu-pop-foot"><a class="menu-link" href="report.html?view=notifications">عرض كل الإشعارات ' + icon('arrow-left') + '</a></div>';
+      (isAdmin ? '<div class="menu-pop-foot"><a class="menu-link" href="report.html?view=notifications">عرض كل الإشعارات ' + icon('arrow-left') + '</a></div>' : '');
     notifMenu.querySelectorAll('[data-notif]').forEach(function (b) {
       b.addEventListener('click', function () {
         Store.markNotificationRead(b.getAttribute('data-notif'));
@@ -242,7 +265,7 @@
     });
   }
   renderNotifs();
-  document.getElementById('notifBtn').addEventListener('click', function () { toggleMenu('notifBtn', 'notifMenu'); });
+  if (document.getElementById('notifBtn')) document.getElementById('notifBtn').addEventListener('click', function () { toggleMenu('notifBtn', 'notifMenu'); });
 
   /* User menu */
   var userMenu = document.getElementById('userMenu');
@@ -252,12 +275,12 @@
     '</div>' +
     '<div class="menu-role">' + UI.roleBadge(me.role) + '</div>' +
     '<div class="menu-sep"></div>' +
-    '<a class="menu-link" href="home.html">' + icon('house') + ' لوحة التحكم</a>' +
+    (isAdmin ? '<a class="menu-link" href="home.html">' + icon('house') + ' لوحة التحكم</a>' : '') +
     (isAdmin ? '<a class="menu-link" href="settings.html">' + icon('gear') + ' الإعدادات</a>' : '') +
     (isAdmin ? '<a class="menu-link" href="users.html">' + icon('users') + ' المستخدمون</a>' : '') +
     '<div class="menu-sep"></div>' +
     '<button type="button" class="menu-link menu-link--danger" data-logout>' + icon('right-from-bracket') + ' تسجيل الخروج</button>';
-  document.getElementById('userBtn').addEventListener('click', function () { toggleMenu('userBtn', 'userMenu'); });
+  if (document.getElementById('userBtn')) document.getElementById('userBtn').addEventListener('click', function () { toggleMenu('userBtn', 'userMenu'); });
 
   function refreshBadges() {
     var n = Store.unreadCount();

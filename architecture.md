@@ -46,13 +46,13 @@ Route map (all relative to the site root):
 | Page | URL | Access |
 | --- | --- | --- |
 | Login | `index.html` | guest |
-| Dashboard | `home.html` | any signed-in user |
-| Payment request | `add-payment.html` | any signed-in user |
-| Add supplier | `add-supplier.html` | any signed-in user |
-| Payments search | `search-requests.html?q=&status=&type=&from=&to=` | any signed-in user |
-| Suppliers search | `search-suppliers.html?q=&bank=&from=&to=` | any signed-in user |
-| Reports | `report.html?view=overview|notifications|notes` | any signed-in user |
-| Activity log | `history.html` | any signed-in user |
+| Dashboard | `home.html` | admin, superuser |
+| Payment request | `add-payment.html` | supplier, admin, superuser |
+| Add supplier | `add-supplier.html` | admin, superuser |
+| Payments search | `search-requests.html?q=&status=&type=&from=&to=` | all roles, scoped by role; supplier sees own pending/rejected only |
+| Suppliers search | `search-suppliers.html?q=&bank=&from=&to=` | admin, superuser |
+| Reports | `report.html?view=overview|notifications|notes` | admin, superuser |
+| Activity log | `history.html` | admin, superuser |
 | Settings | `settings.html` | admin, superuser |
 | Users | `users.html` | admin, superuser |
 
@@ -60,11 +60,11 @@ Route map (all relative to the site root):
 
 | Key | Shape |
 | --- | --- |
-| `currentUser` | `{ email, name, role }` |
-| `users` | `[{ id, email, name, role, createdAt }]` |
+| `currentUser` | `{ email, name, role, supplierId? }` |
+| `users` | `[{ id, email, name, role, supplierId?, createdAt }]` |
 | `suppliers` | `[{ id, supplierName, taxNumber, bankName, ibanNumber, supplierEmail, supplierAddress, contactNumber, createdAt }]` |
-| `payments` | `[{ id, status: pending|accepted|cancel, paymentType: invoice|advance|other, projectName, requestTitle, amount, notes, supplierId, supplierName, invoiceNumber, invoiceImageName, createdAt, … }]` |
-| `notifications` | `[{ id, title, from, time, status: read|unread }]` |
+| `payments` | `[{ id, status: pending|accepted|cancel, paymentType, projectName, requestTitle, amount, notes, supplierId, ownerEmail, approverNotes[], priorityRequests[], postponedUntil?, createdAt, … }]` |
+| `notifications` | `[{ id, title, from, to?, time, status: read|unread }]` |
 | `supplierNotes` | `[{ supplierName, taxNumber, bankName, ibanNumber, note, createdAt }]` |
 | `activity` | `[{ type, text, user, time }]` |
 | `settings` | `{ currency, dateFormat, itemsPerPage, language, notifications…, permissions… }` |
@@ -72,6 +72,8 @@ Route map (all relative to the site root):
 
 Roles: `superuser`, `admin`, `approver`, `user`. The old values `super` and `pro` are migrated to
 `superuser` and `approver` on load.
+
+The supplier role is `user`: it is linked to one supplier record and can create payment requests, view only its own pending/rejected requests, and request a reminder or urgency. Approvers can review requests, approve/reject, postpone and send notes, but cannot manage users or suppliers. Admin and superuser retain management screens. These are client-side demo rules only; production use requires server-side authentication, authorization, and shared storage.
 
 ## Design
 

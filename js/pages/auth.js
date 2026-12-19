@@ -81,10 +81,11 @@
         showAlert(result.error);
         return;
       }
-      showAlert('مرحبًا ' + result.user.name + '، جارٍ فتح لوحة التحكم…', 'success');
+      showAlert('مرحبًا ' + result.user.name + '، جارٍ فتح الصفحات المتاحة لحسابك…', 'success');
       setTimeout(function () {
         UI.setLoading(btn, false);
-        location.replace(next || 'home.html');
+        var landing = (result.user.role === 'user' || result.user.role === 'approver') ? 'search-requests.html?status=pending' : 'home.html';
+        location.replace(next || landing);
       }, 700);
     }, 450);
   });

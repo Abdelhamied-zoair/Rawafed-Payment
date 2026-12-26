@@ -1,0 +1,76 @@
+{
+  "source": "manus",
+  "artifact": "Rawafed_Payment.zip (static HTML/CSS/JS, data in browser localStorage, no backend)",
+  "capabilities": [
+    {
+      "capability": "code: 10 pages (login, dashboard, add payment, add supplier, payment search, supplier directory, reports, activity log, settings, users)",
+      "source": "*.html + js/pages/*.js",
+      "outcome": "migrate",
+      "status": "migrated",
+      "next_action": "none"
+    },
+    {
+      "capability": "schema: users, suppliers, payments, notifications, supplierNotes, activity, settings",
+      "source": "localStorage keys in js/core.js",
+      "outcome": "migrate",
+      "status": "migrated",
+      "next_action": "none"
+    },
+    {
+      "capability": "records: demo seed rows (10 suppliers, 12 payments, 4 notifications, 4 notes)",
+      "source": "seed functions in js/core.js",
+      "outcome": "drop",
+      "status": "accepted",
+      "next_action": "none: demo data only, no export exists; app starts empty"
+    },
+    {
+      "capability": "auth identities: 4 demo accounts, any password accepted",
+      "source": "seedUsers in js/core.js",
+      "outcome": "drop",
+      "status": "accepted",
+      "next_action": "none: user asked to remove all existing users"
+    },
+    {
+      "capability": "auth: email + password sign-in, accounts created by admin only",
+      "source": "user request",
+      "outcome": "migrate",
+      "status": "migrated",
+      "next_action": "owner creates the first system admin on /setup; signed-in flows not yet exercised in a browser"
+    },
+    {
+      "capability": "authorization: roles superuser/admin/approver/user(supplier) with per-role pages and data scope",
+      "source": "guard() in js/core.js, js/layout.js",
+      "outcome": "migrate",
+      "status": "migrated",
+      "next_action": "verify with real accounts of each role"
+    },
+    {
+      "capability": "uploaded file bytes: invoice image stored as data URL inside the payment row",
+      "source": "js/pages/add-payment.js",
+      "outcome": "migrate",
+      "status": "migrated",
+      "next_action": "verify an invoice upload with a real account"
+    },
+    {
+      "capability": "external providers / public endpoints / webhooks / schedules / secrets",
+      "source": "none found",
+      "outcome": "absent",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "verification",
+      "source": "-",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "signed-out pages and rule tests pass; signed-in flows wait for the owner's first admin account"
+    },
+    {
+      "capability": "settings: notification toggles, language picker",
+      "source": "settings.html (stored only, never applied)",
+      "outcome": "drop",
+      "status": "accepted",
+      "next_action": "none: they changed nothing in the source"
+    }
+  ]
+}

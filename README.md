@@ -1,74 +1,29 @@
-# روافد | Rawafed v2 — نظام إدارة طلبات المدفوعات والموردين
+# Welcome to your Lovable project
 
-تطبيق ثابت (HTML / CSS / JavaScript) بواجهة عربية من اليمين لليسار، يعمل بدون خادم خلفي، ويحفظ كل البيانات في `localStorage` داخل المتصفح. الهدف من هذه النسخة إعادة الهيكلة وإصلاح الأخطاء وتوحيد المسارات والألوان وجعل الواجهة متجاوبة بالكامل.
+This project was built with [Lovable](https://lovable.dev).
 
-## التشغيل
+## Build with Lovable
 
-لا يحتاج التطبيق إلى بناء. يكفي تقديم المجلد كملفات ثابتة، مثل:
+Open your project in the [Lovable editor](https://lovable.dev) and keep building.
 
-```bash
-python3 -m http.server 3000
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
+- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+
+## Development
+
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+
+```sh
+git clone <this-repository-url>
+cd <repository-name>
+npm i
+npm run dev
 ```
 
-ثم افتح `http://localhost:3000/`. الأفضل استخدام VS Code Live Server أو أي خادم ثابت آخر حتى تعمل الروابط النسبية بشكل صحيح.
+## Built with
 
-## حسابات الدخول التجريبية
-
-في الوضع التجريبي، يُسمح بالدخول للحسابات المسجلة فقط، مع كلمة مرور من 3 أحرف أو أكثر:
-
-| البريد الإلكتروني | كلمة المرور | الدور |
-| --- | --- | --- |
-| abdelhamid@c4payments.com | 123456 | abdelhamid — مدير النظام (superuser) |
-| manager@c4payments.com | 123456 | مدير (admin) |
-| approver@c4payments.com | 123456 | معتمد الدفعات (approver) |
-| user@c4payments.com | 123456 | مورد (user) — مرتبط بالمورد التجريبي |
-
-المدير ومدير النظام يديران الحسابات والطلبات. معتمد الدفعات يراجع الطلبات ويعتمدها أو يرفضها أو يؤجلها ويرسل ملاحظة، ولا يدير المستخدمين. المورد ينشئ طلبات مرتبطة بسجل مورده، ويرى طلباته المعلقة والمرفوضة فقط، ويستطيع طلب تنبيه أو استعجال؛ ولا تظهر له لوحة التحكم أو إدارة الموردين.
-
-## خريطة الصفحات
-
-| المسار | الصفحة | الصلاحيات |
-| --- | --- | --- |
-| `/` و `/index.html` | تسجيل الدخول | زوار فقط |
-| `/home.html` | لوحة التحكم | المدير ومدير النظام فقط |
-| `/add-payment.html` | طلب دفعة جديد | المورد والمدير ومدير النظام |
-| `/add-supplier.html` | إضافة مورد | المدير ومدير النظام |
-| `/search-requests.html` | البحث في طلبات الدفع | كل الأدوار ضمن بياناتها؛ المورد يرى المعلقة والمرفوضة الخاصة به فقط |
-| `/search-suppliers.html` | دليل الموردين | المدير ومدير النظام |
-| `/report.html?view=overview\|notifications\|notes` | التقارير والإشعارات والملاحظات | المدير ومدير النظام |
-| `/history.html` | سجل النشاط | المدير ومدير النظام |
-| `/settings.html` | الإعدادات | المدير ومدير النظام |
-| `/users.html` | إدارة المستخدمين | مدير النظام والمدير فقط |
-
-تُخفى الروابط غير المسموح بها، وتتحقق حراسة المسارات من الدور عند فتح الصفحات مباشرة. حساب المورد يُربط بمورد من صفحة إدارة المستخدمين، وتُستخدم هذه العلاقة لتقييد إنشاء الطلبات وعرضها.
-
-> **حدود النسخة الحالية:** التطبيق ثابت بلا خادم خلفي، ويخزن الجلسات والبيانات في `localStorage`. قيود الأدوار مفيدة للتجربة وتدفق العمل، لكنها ليست حماية إنتاجية ضد تعديل المتصفح أو بياناته. للإطلاق الفعلي يلزم تسجيل دخول حقيقي وقاعدة بيانات وخادم يطبق صلاحيات الأدوار وملكية الطلبات.
-
-## بنية المشروع
-
-```text
-c4pay/
-├── index.html … users.html   صفحات التطبيق (10 صفحات)
-├── css/
-│   ├── base.css              المتغيرات (الألوان، المسافات، الخطوط)، الوضع الليلي، المكونات الأساسية
-│   ├── layout.css            الهيكل العام: الشريط العلوي، القائمة الجانبية، الدرج على الجوال
-│   └── pages.css             أنماط العناصر الخاصة بكل صفحة
-├── js/
-│   ├── core.js               التخزين، البيانات التجريبية، الصلاحيات، الحماية، دوال التحقق والتنسيق
-│   ├── layout.js             بناء الشريط العلوي والقائمة الجانبية مرة واحدة لكل الصفحات
-│   └── pages/*.js            منطق كل صفحة على حدة
-├── assets/                   الشعار وأيقونة الموقع
-└── tests/core.test.js        اختبارات Node للمنطق النقي (node --test tests/core.test.js)
-```
-
-## البيانات المحفوظة
-
-تُحفظ البيانات في `localStorage` تحت المفاتيح: `currentUser`، `users`، `suppliers`، `payments`، `notifications`، `supplierNotes`، `settings`، `darkMode`، `siteVisits`، وأضيف سجل نشاط جديد باسم `activity`. بقيت أسماء المفاتيح كما هي حتى لا تُفقد بيانات المستخدمين الموجودين من النسخة السابقة، وتتم ترقية الأدوار القديمة (`super` و `pro`) تلقائيًا.
-
-## الاختبارات
-
-```bash
-node --test tests/core.test.js
-```
-
-تغطي الاختبارات تحويل الأدوار، والحماية من حقن HTML، والتحقق من الآيبان والبريد والهاتف، ومنع تكرار الموردين، وفلاتر الطلبات والموردين، وقراءة وبناء متغيرات الرابط، وتنسيق المبالغ والتواريخ، والإحصاءات.
+- TanStack Start
+- TypeScript
+- React
+- Tailwind CSS

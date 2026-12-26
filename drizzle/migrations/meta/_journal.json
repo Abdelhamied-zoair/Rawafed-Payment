@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798284255443,
+      "tag": "0000_rawafed_core_schema",
+      "breakpoints": true
+    }
+  ]
+}

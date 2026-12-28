@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-page="add-supplier" data-auth="required">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إضافة مورد · روافد | Rawafed</title>
+  <meta name="description" content="إضافة مورد جديد مع الرقم الضريبي والبنك والآيبان وبيانات الاتصال.">
+  <meta name="theme-color" content="#1f57e8">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/core.js"></script>
+</head>
+<body>
+  <div class="shell" id="shell">
+    <div class="backdrop" id="drawerBackdrop" hidden></div>
+    <main class="content" id="content">
+      <div class="page">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">الموردون</p>
+            <h1 class="page-title">إضافة مورد جديد</h1>
+            <p class="page-subtitle">الحقول المعلّمة بـ <span class="req">*</span> إلزامية. يُحفظ الآيبان بصيغة موحّدة دون مسافات.</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn btn-secondary" href="search-suppliers.html"><i class="fa-solid fa-users" aria-hidden="true"></i> دليل الموردين</a>
+          </div>
+        </div>
+
+        <div class="panel form-card">
+          <div class="panel-head form-intro">
+            <span class="intro-icon"><i class="fa-solid fa-building-circle-check" aria-hidden="true"></i></span>
+            <div>
+              <h2 class="panel-title">بيانات المورد</h2>
+              <p class="panel-subtitle">البيانات البنكية المستخدمة في طلبات الدفع</p>
+            </div>
+          </div>
+
+          <form id="supplierForm" class="panel-body" novalidate autocomplete="off">
+            <h3 class="detail-section">البيانات الأساسية</h3>
+            <div class="form-grid">
+              <div class="field" data-field="supplierName">
+                <label for="supplierName">اسم المورد <span class="req">*</span></label>
+                <input class="input" id="supplierName" name="supplierName" placeholder="مثال: شركة النور للتجارة" maxlength="80" required>
+                <p class="field-error" data-error-for="supplierName" hidden></p>
+              </div>
+              <div class="field" data-field="taxNumber">
+                <label for="taxNumber">الرقم الضريبي <span class="req">*</span></label>
+                <input class="input ltr" id="taxNumber" name="taxNumber" placeholder="100234567" maxlength="20" required>
+                <p class="field-error" data-error-for="taxNumber" hidden></p>
+              </div>
+              <div class="field" data-field="bankName">
+                <label for="bankName">البنك <span class="req">*</span></label>
+                <input class="input" id="bankName" name="bankName" placeholder="اسم البنك" maxlength="60" required>
+                <p class="field-error" data-error-for="bankName" hidden></p>
+              </div>
+              <div class="field" data-field="ibanNumber">
+                <label for="ibanNumber">رقم الآيبان <span class="req">*</span></label>
+                <input class="input ltr mono" id="ibanNumber" name="ibanNumber" placeholder="EG380019000500000000263180002" maxlength="40" spellcheck="false" required>
+                <p class="hint">حرفان + رقمان + حتى 30 حرفًا/رقمًا (مثال: <span class="ltr">EG…</span>)</p>
+                <p class="field-error" data-error-for="ibanNumber" hidden></p>
+              </div>
+            </div>
+
+            <h3 class="detail-section">بيانات الاتصال <span class="optional">(اختياري)</span></h3>
+            <div class="form-grid">
+              <div class="field" data-field="supplierEmail">
+                <label for="supplierEmail">البريد الإلكتروني</label>
+                <input class="input ltr" type="email" id="supplierEmail" name="supplierEmail" placeholder="supplier@company.com" maxlength="120">
+                <p class="field-error" data-error-for="supplierEmail" hidden></p>
+              </div>
+              <div class="field" data-field="contactNumber">
+                <label for="contactNumber">رقم الاتصال</label>
+                <input class="input ltr" type="tel" id="contactNumber" name="contactNumber" placeholder="01012345678" maxlength="20" inputmode="tel">
+                <p class="field-error" data-error-for="contactNumber" hidden></p>
+              </div>
+              <div class="field span-2" data-field="supplierAddress">
+                <label for="supplierAddress">العنوان</label>
+                <input class="input" id="supplierAddress" name="supplierAddress" placeholder="العنوان أو المدينة" maxlength="160">
+                <p class="field-error" data-error-for="supplierAddress" hidden></p>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <a class="btn btn-ghost" href="search-suppliers.html"><i class="fa-solid fa-xmark" aria-hidden="true"></i> إلغاء</a>
+              <button type="button" class="btn btn-secondary" id="saveAnother"><i class="fa-solid fa-plus" aria-hidden="true"></i> حفظ وإضافة آخر</button>
+              <button type="submit" class="btn btn-primary" id="saveSupplier"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> حفظ المورد</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+    <footer class="footer">
+      <span>&copy; <span data-year>2026</span> جميع الحقوق محفوظة لـ <strong>روافد | Rawafed</strong></span>
+      <span class="footer-version">روافد | Rawafed · v2.0</span>
+    </footer>
+  </div>
+  <script src="js/layout.js" defer></script>
+  <script src="js/pages/add-supplier.js" defer></script>
+</body>
+</html>
